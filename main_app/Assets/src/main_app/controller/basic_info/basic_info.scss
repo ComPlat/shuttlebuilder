@@ -1,3 +1,26 @@
-[basic-info] {
+@use "../../console" as *;
 
+[basic-info] {
+  > .container {
+    > h2 {
+      margin-bottom: .75rem;
+    }
+
+    // The network diagram is a light drawing: show it on a lit display.
+    > img {
+      display: block;
+      margin: 1.75rem auto;
+      padding: 1rem;
+      background: #f2f6fa;
+      border: 1px solid $rim-hi;
+      border-radius: 6px;
+      box-shadow: 0 0 0 6px $void, 0 0 0 7px $rim, 0 0 30px rgba($cyan, .15);
+    }
+
+    > ol > li::marker,
+    ul > li::marker {
+      font-family: $mono;
+      color: $amber;
+    }
+  }
 }

@@ -1,18 +1,31 @@
+@use "sass:color";
+@use "../../console" as *;
+
 [git-instance-list] {
+  // Round "NEW" push-button floating over the list.
   .create-new {
     position: sticky;
     float: right;
-    bottom: 10px;
+    bottom: 18px;
     right: 10px;
-    height: 50px;
-    width: 50px;
-    border-radius: 25px;
-    line-height: 34px;
-    padding: 7px;
+    z-index: 10;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    line-height: 62px;
+    border-radius: 50%;
+    border-width: 2px;
+    color: $void;
+    background: radial-gradient(circle at 35% 30%, color.adjust($green, $lightness: 18%), $green 45%, color.adjust($green, $lightness: -22%));
+    box-shadow: 0 0 0 5px $panel, 0 0 0 6px $rim-hi, 0 0 22px rgba($green, .45);
+
+    &:hover {
+      color: $void;
+      box-shadow: 0 0 0 5px $panel, 0 0 0 6px $green, 0 0 32px rgba($green, .7);
+    }
   }
 
   .main-loading-screen {
-    background-color: #000000aa;
     width: 100vw;
     height: 100vh;
     top: 0;
@@ -22,8 +35,6 @@
     z-index: 1000;
     text-align: center;
     padding: 87px;
-    h1 {
-      color: #cccccc;
-    }
+    @include loading-screen;
   }
 }
