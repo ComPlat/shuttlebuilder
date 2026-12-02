@@ -8,13 +8,13 @@ package-mode = false
 
 [tool.poetry.dependencies]
 python = ">=3.14,<3.15"
-simpledomcontrol = { version = "0.171.0", extras = ["postgres", "ai"] }
-chemotion-api = "^312.0.2"
+simpledomcontrol = { version = "0.171.1", extras = ["postgres", "ai"] }
+chemotion-api = "^402.0.1"
 pywinrm = "^0.5.0"
-zeroconf = "==0.153.0"
+zeroconf = "==0.154.0"
 nodejs = "^0.1.1"
 openai = "^3.42.1"
-cryptography = ">=46"
+cryptography = ">=51.0"
 
 
 
