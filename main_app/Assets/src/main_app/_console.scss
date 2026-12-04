@@ -1,0 +1,103 @@
+// Shuttle console design tokens and mixins.
+// Shared by index.style.scss and the controller styles: @use "…/console" as *;
+@use "sass:color";
+
+// ---- Palette: dark hull, lit instruments -------------------------------
+$void: #06090d; // deepest background, screens
+$hull: #0c1118; // page background
+$panel: #121922; // instrument panels
+$panel-hi: #19222e; // raised parts, table headers
+$rim: #273342; // panel edges
+$rim-hi: #3a4a5e; // highlighted edges
+
+$text: #c5d0dc;
+$text-bright: #eef3f8;
+$text-dim: #7f8d9e;
+
+$amber: #ffb224; // primary instrument light
+$cyan: #4fd6ff; // links, focus, info
+$green: #3ef59b; // nominal / success
+$red: #ff5468; // master alarm
+$yellow: #ffd23f; // caution
+
+$mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+@function glow($c, $a) {
+  @return color.change($c, $alpha: $a);
+}
+
+// Small stencilled label text: uppercase mono with wide tracking.
+@mixin label-text($size: .72rem) {
+  font-family: $mono;
+  font-size: $size;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+// A bezelled instrument panel with amber corner brackets.
+@mixin panel($pad: 2rem 2.25rem) {
+  position: relative;
+  padding: $pad;
+  background: linear-gradient(180deg, $panel-hi 0, $panel 7rem);
+  border: 1px solid $rim;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05),
+  inset 0 0 0 1px rgba(0, 0, 0, .35),
+  0 18px 40px rgba(0, 0, 0, .55);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    border-radius: 6px;
+    $l: 18px;
+    $w: 2px;
+    background: linear-gradient($amber, $amber) top left / $l $w,
+    linear-gradient($amber, $amber) top left / $w $l,
+    linear-gradient($amber, $amber) top right / $l $w,
+    linear-gradient($amber, $amber) top right / $w $l,
+    linear-gradient($amber, $amber) bottom left / $l $w,
+    linear-gradient($amber, $amber) bottom left / $w $l,
+    linear-gradient($amber, $amber) bottom right / $l $w,
+    linear-gradient($amber, $amber) bottom right / $w $l;
+    background-repeat: no-repeat;
+    opacity: .75;
+  }
+}
+
+// A console push-button lit in colour $c.
+@mixin console-btn($c) {
+  --sb-glow: #{glow($c, .4)};
+  --bs-btn-color: #{color.mix($c, #fff, 85%)};
+  --bs-btn-bg: #{glow($c, .08)};
+  --bs-btn-border-color: #{glow($c, .55)};
+  --bs-btn-hover-color: #{$void};
+  --bs-btn-hover-bg: #{$c};
+  --bs-btn-hover-border-color: #{$c};
+  --bs-btn-focus-shadow-rgb: #{color.channel($c, "red", $space: rgb)}, #{color.channel($c, "green", $space: rgb)}, #{color.channel($c, "blue", $space: rgb)};
+  --bs-btn-active-color: #{$void};
+  --bs-btn-active-bg: #{color.adjust($c, $lightness: -8%)};
+  --bs-btn-active-border-color: #{$c};
+  --bs-btn-disabled-color: #{$c};
+  --bs-btn-disabled-bg: #{glow($c, .1)};
+  --bs-btn-disabled-border-color: #{glow($c, .45)};
+}
+
+// The page-level loading overlay of the list views.
+@mixin loading-screen {
+  background-color: rgba($void, .88);
+  backdrop-filter: blur(2px);
+
+  h1 {
+    @include label-text(1.6rem);
+    color: $amber;
+    text-shadow: 0 0 14px glow($amber, .6);
+    animation: sb-blink 1.1s steps(2, start) infinite;
+
+    &::before {
+      content: "▸ ";
+    }
+  }
+}

@@ -1,40 +1,666 @@
+@use "sass:color";
 @use "../../node_modules/bootstrap/dist/css/bootstrap";
 @use "main_app/main_app.style";
 @use "../libs/sdc_tools/sdc_tools.style";
 @use "../libs/sdc_user/sdc_user.style";
+@use "main_app/console" as *;
+
+// =====================================================================
+//  SHUTTLE CONSOLE THEME
+//  Bootstrap is imported as compiled CSS, so the theme re-points its
+//  CSS custom properties and overrides the few hard-coded light parts.
+// =====================================================================
+
+@function rgb-list($c) {
+  @return color.channel($c, "red", $space: rgb), color.channel($c, "green", $space: rgb), color.channel($c, "blue", $space: rgb);
+}
+
+:root {
+  color-scheme: dark;
+
+  --bs-body-bg: #{$hull};
+  --bs-body-bg-rgb: #{rgb-list($hull)};
+  --bs-body-color: #{$text};
+  --bs-body-color-rgb: #{rgb-list($text)};
+  --bs-emphasis-color: #{$text-bright};
+  --bs-emphasis-color-rgb: #{rgb-list($text-bright)};
+  --bs-secondary-color: #{rgba($text, .7)};
+  --bs-secondary-color-rgb: #{rgb-list($text)};
+  --bs-secondary-bg: #{$panel-hi};
+  --bs-secondary-bg-rgb: #{rgb-list($panel-hi)};
+  --bs-tertiary-color: #{rgba($text, .5)};
+  --bs-tertiary-bg: #{$panel};
+  --bs-tertiary-bg-rgb: #{rgb-list($panel)};
+  --bs-heading-color: #{$text-bright};
+  --bs-link-color: #{$cyan};
+  --bs-link-color-rgb: #{rgb-list($cyan)};
+  --bs-link-hover-color: #{color.mix($cyan, #fff, 60%)};
+  --bs-link-hover-color-rgb: #{rgb-list(color.mix($cyan, #fff, 60%))};
+  --bs-code-color: #{$amber};
+  --bs-highlight-bg: #{glow($amber, .3)};
+  --bs-border-color: #{$rim};
+  --bs-border-color-translucent: #{rgba(255, 255, 255, .1)};
+  --bs-border-radius: 4px;
+  --bs-border-radius-sm: 3px;
+  --bs-border-radius-lg: 6px;
+  --bs-font-monospace: #{$mono};
+
+  --bs-primary: #{$cyan};
+  --bs-primary-rgb: #{rgb-list($cyan)};
+  --bs-success: #{$green};
+  --bs-success-rgb: #{rgb-list($green)};
+  --bs-info: #{$cyan};
+  --bs-info-rgb: #{rgb-list($cyan)};
+  --bs-warning: #{$yellow};
+  --bs-warning-rgb: #{rgb-list($yellow)};
+  --bs-danger: #{$red};
+  --bs-danger-rgb: #{rgb-list($red)};
+  --bs-light-rgb: #{rgb-list($panel)};
+  --bs-dark-rgb: #{rgb-list($void)};
+
+  // Subtle variants are used by alerts, list groups and badges.
+  $tones: (primary: $cyan, secondary: $text-dim, success: $green, info: $cyan, warning: $amber, danger: $red, light: $text, dark: $text-dim);
+  @each $name, $c in $tones {
+    --bs-#{$name}-text-emphasis: #{color.mix($c, #fff, 80%)};
+    --bs-#{$name}-bg-subtle: #{color.mix($c, $hull, 9%)};
+    --bs-#{$name}-border-subtle: #{color.mix($c, $hull, 40%)};
+  }
+
+  --bs-form-valid-color: #{$green};
+  --bs-form-valid-border-color: #{$green};
+  --bs-form-invalid-color: #{$red};
+  --bs-form-invalid-border-color: #{$red};
+}
+
+@keyframes sb-blink {
+  50% {
+    opacity: .35;
+  }
+}
+
+@keyframes sb-led {
+  0%, 100% {
+    box-shadow: 0 0 4px 1px glow($green, .7);
+  }
+  50% {
+    box-shadow: 0 0 9px 3px glow($green, .35);
+  }
+}
+
+::selection {
+  background: $amber;
+  color: $void;
+}
+
+html {
+  scrollbar-color: $rim-hi $void;
+}
 
 body {
-  background-color: #f8f9fa;
+  min-height: 100vh;
+  color: $text;
+  line-height: 1.65;
+  // Dark hull with a faint navigation grid and a lit centre.
+  background-color: $hull;
+  background-image: radial-gradient(ellipse at 50% -10%, rgba($cyan, .08), transparent 60%),
+  linear-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255, 255, 255, .022) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  background-attachment: fixed;
 
+  // CRT scanlines over everything; they never catch the pointer.
+  &::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgba(0, 0, 0, .07) 0 1px, transparent 1px 3px);
+    mix-blend-mode: multiply;
+  }
 
+  // ---- Typography ---------------------------------------------------
+  h1, h2, h3, h4, h5, h6 {
+    font-family: $mono;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: $text-bright;
+  }
+
+  h1, h2 {
+    text-transform: uppercase;
+    color: $amber;
+    text-shadow: 0 0 18px glow($amber, .35);
+  }
+
+  h3 {
+    margin-top: 2.25rem;
+    padding-bottom: .4rem;
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    border-bottom: 1px dashed $rim-hi;
+
+    &::before {
+      content: "▸ ";
+      color: $amber;
+    }
+  }
+
+  h4, h5, h6 {
+    color: $cyan;
+    font-size: 1rem;
+    letter-spacing: .06em;
+  }
+
+  a {
+    text-underline-offset: 3px;
+    text-decoration-color: glow($cyan, .45);
+    transition: color .15s, text-shadow .15s;
+
+    &:hover {
+      text-shadow: 0 0 8px glow($cyan, .6);
+    }
+  }
+
+  b, strong {
+    color: $text-bright;
+  }
+
+  code {
+    padding: .05em .35em;
+    font-size: .84em;
+    background: glow($amber, .07);
+    border: 1px solid glow($amber, .18);
+    border-radius: 3px;
+  }
+
+  pre, pre.bg-light {
+    font-family: $mono;
+    color: $green;
+    background: $void !important;
+    border: 1px solid $rim;
+    border-left: 3px solid $green;
+    border-radius: 4px;
+    text-shadow: 0 0 6px glow($green, .4);
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  hr {
+    border-color: $rim-hi;
+    opacity: 1;
+  }
+
+  .text-muted {
+    color: $text-dim !important;
+  }
+
+  // ---- Top console bar ---------------------------------------------
   .main-nav-import-container {
     position: sticky;
     top: 0;
-    background-color: #f8f9fa;
     z-index: 100;
+    background: transparent;
   }
 
-  .site-footer {
-    position: fixed;
-    bottom: 0;
-    background-color: #f8f9fa;
-    opacity: 1;
-    transition: opacity .5s ease-in-out;
-    transform-origin: 0 0;
-    transform: rotate(-90deg);
+  nav.navbar {
+    --bs-navbar-color: #{$text};
+    --bs-navbar-hover-color: #{$cyan};
+    --bs-navbar-active-color: #{$amber};
+    --bs-navbar-brand-color: #{$amber};
+    --bs-navbar-brand-hover-color: #{$amber};
+    --bs-navbar-toggler-border-color: #{$rim-hi};
+    --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23ffb224' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    padding: .55rem 0;
+    background: linear-gradient(180deg, #1a2330, #0f151d) !important;
+    border-bottom: 1px solid $rim-hi;
+    box-shadow: 0 1px 0 glow($amber, .5), 0 10px 30px rgba(0, 0, 0, .6);
+
+    // Hazard stripe along the lower edge of the bar.
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -5px;
+      height: 4px;
+      background: repeating-linear-gradient(-45deg, glow($amber, .55) 0 8px, transparent 8px 16px);
+      opacity: .5;
+    }
   }
 
-  .site-footer:hover {
-    opacity: 0;
+  .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    @include label-text(1.05rem);
+    letter-spacing: .2em;
+    text-shadow: 0 0 12px glow($amber, .45);
+
+    img {
+      width: 46px;
+      height: 46px;
+      margin: 0 !important;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid $rim-hi;
+      box-shadow: 0 0 0 3px $void, 0 0 16px glow($amber, .3);
+    }
+
+    // Power LED next to the mission name.
+    &::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: $green;
+      animation: sb-led 2.4s ease-in-out infinite;
+    }
+  }
+
+  .navbar-nav {
+    gap: .4rem;
+  }
+
+  .navbar .nav-link,
+  [sdc-user-nav-btn] a,
+  [sdc-user-nav-btn] .nav-link {
+    @include label-text(.74rem);
+    padding: .45rem .9rem !important;
+    color: $text;
+    text-decoration: none;
+    background: linear-gradient(180deg, #202b39, #141b24);
+    border: 1px solid $rim;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 2px 0 rgba(0, 0, 0, .5);
+    transition: color .15s, border-color .15s, box-shadow .15s;
+
+    &:hover, &:focus-visible {
+      color: $cyan;
+      border-color: glow($cyan, .6);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 12px glow($cyan, .3);
+    }
+
+    &.active {
+      color: $amber;
+      border-color: glow($amber, .7);
+      box-shadow: inset 0 0 10px glow($amber, .15), 0 0 10px glow($amber, .25);
+    }
+  }
+
+  [sdc-user-nav-btn] {
+    display: flex;
+    gap: .4rem;
+  }
+
+  .header-loading h1 {
+    @include label-text(1rem);
+    color: $amber;
+    text-shadow: 0 0 10px glow($amber, .6);
+    animation: sb-blink 1s steps(2, start) infinite;
+  }
+
+  // ---- View panels --------------------------------------------------
+  [sdc-navigation-client] > .container,
+  [sdc-navigation-client] .main-container {
+    @include panel;
+    margin-top: 2.25rem;
+    margin-bottom: 3rem;
+
+    @media (max-width: 576px) {
+      padding: 1.25rem 1rem;
+      margin-top: 1.25rem;
+    }
   }
 
   .page-header {
-    margin: 22px;
+    margin: 0 0 1.5rem;
+  }
+
+  // ---- Buttons ------------------------------------------------------
+  .btn {
+    @include label-text(.74rem);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 2px 0 rgba(0, 0, 0, .55);
+    transition: color .12s, background-color .12s, border-color .12s, box-shadow .12s, transform .06s;
+
+    &:hover {
+      box-shadow: 0 0 14px var(--sb-glow, transparent), 0 2px 0 rgba(0, 0, 0, .55);
+    }
+
+    &:active {
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, .4);
+    }
+
+    .bi {
+      font-size: 1rem;
+      vertical-align: -.1em;
+    }
+  }
+
+  .btn-primary {
+    @include console-btn($cyan);
+  }
+
+  .btn-info {
+    @include console-btn($cyan);
+  }
+
+  .btn-success {
+    @include console-btn($green);
+  }
+
+  .btn-danger {
+    @include console-btn($red);
+  }
+
+  .btn-warning {
+    @include console-btn($yellow);
+  }
+
+  .btn-secondary, .btn-dark, .btn-light {
+    @include console-btn(#9fb0c4);
+  }
+
+  .btn-close {
+    --bs-btn-close-filter: invert(1) grayscale(100%) brightness(200%);
+    box-shadow: none;
+  }
+
+  .badge {
+    @include label-text(.65rem);
+    border-radius: 2px;
+
+    &.text-bg-danger {
+      color: $red !important;
+      background: glow($red, .12) !important;
+      border: 1px solid glow($red, .6);
+    }
+
+    &.text-bg-info {
+      color: $cyan !important;
+      background: glow($cyan, .1) !important;
+      border: 1px solid glow($cyan, .5);
+    }
+  }
+
+  // ---- Readout tables -----------------------------------------------
+  .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #{$text};
+    --bs-table-border-color: #{$rim};
+    --bs-table-hover-bg: #{glow($cyan, .05)};
+    margin-top: 1rem;
+    vertical-align: middle;
+
+    th {
+      color: $text-bright;
+    }
+
+    // Column headers (the lists render them as a first row of <th>).
+    thead th,
+    th:not(.item-row-name):not([scope]) {
+      @include label-text(.7rem);
+      color: $amber;
+      background: $panel-hi;
+      border-bottom: 1px solid glow($amber, .45);
+    }
+
+    tbody tr:hover > td,
+    tbody tr:hover > th.item-row-name {
+      background: glow($cyan, .04);
+    }
+
+    td .btn {
+      margin: .15rem .1rem;
+    }
+
+    // Log lines read as a readout, not as chips.
+    td code {
+      padding: 0;
+      background: none;
+      border: 0;
+    }
+  }
+
+  // ---- Form controls ------------------------------------------------
+  .form-control, .form-select {
+    font-family: $mono;
+    font-size: .9rem;
+    color: $text-bright;
+    background-color: $void;
+    border: 1px solid $rim-hi;
+    border-radius: 3px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55);
+
+    &::placeholder {
+      color: $text-dim;
+    }
+
+    &:focus {
+      color: $text-bright;
+      background-color: $void;
+      border-color: $cyan;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55), 0 0 0 .2rem glow($cyan, .18);
+    }
+
+    &:disabled {
+      color: $text-dim;
+      background-color: $panel;
+    }
+  }
+
+  .form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffb224' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  }
+
+  .form-check-input {
+    background-color: $void;
+    border-color: $rim-hi;
+
+    &:checked {
+      background-color: $amber;
+      border-color: $amber;
+      box-shadow: 0 0 8px glow($amber, .5);
+    }
+
+    &:focus {
+      border-color: $cyan;
+      box-shadow: 0 0 0 .2rem glow($cyan, .18);
+    }
+  }
+
+  .control-label, .form-label, .col-form-label {
+    @include label-text(.72rem);
+    color: $text-dim;
+  }
+
+  .form-group.row {
+    margin: 0 !important;
+    padding: .6rem 0;
+    border-bottom: 1px dashed glow($rim-hi, .6);
+    align-items: center;
+  }
+
+  .help {
+    margin: .25rem 0 0;
+    font-size: .8rem;
+    color: $text-dim;
+  }
+
+  // ---- Alerts, cards, modals ---------------------------------------
+  .alert {
+    color: $text;
+    border-width: 1px 1px 1px 4px;
+    border-radius: 3px;
+
+    &::before {
+      display: block;
+      margin-bottom: .35rem;
+      @include label-text(.7rem);
+    }
+  }
+
+  .alert-warning {
+    border-color: glow($amber, .35) glow($amber, .35) glow($amber, .35) $amber;
+
+    &::before {
+      content: "⚠ Caution";
+      color: $amber;
+    }
+  }
+
+  .alert-danger {
+    border-color: glow($red, .4) glow($red, .4) glow($red, .4) $red;
+
+    &::before {
+      content: "■ Master alarm";
+      color: $red;
+    }
+  }
+
+  .card {
+    --bs-card-bg: #{$panel-hi};
+    --bs-card-border-color: #{$rim};
+    margin: 2rem auto;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 10px 24px rgba(0, 0, 0, .45);
+
+    .card-title {
+      color: $amber;
+      text-transform: uppercase;
+    }
+  }
+
+  .modal {
+    --bs-modal-bg: #{$panel};
+    --bs-modal-border-color: #{$rim-hi};
+    --bs-modal-header-border-color: #{$rim};
+    --bs-modal-footer-border-color: #{$rim};
+
+    .modal-content {
+      box-shadow: 0 0 0 1px $void, 0 24px 60px rgba(0, 0, 0, .7), 0 0 30px glow($amber, .08);
+    }
+
+    .modal-header {
+      background: $panel-hi;
+    }
+
+    .modal-title {
+      @include label-text(.9rem);
+      color: $amber;
+    }
+  }
+
+  .modal-backdrop.show {
+    opacity: .8;
+  }
+
+  .dropdown-menu {
+    --bs-dropdown-bg: #{$panel};
+    --bs-dropdown-border-color: #{$rim-hi};
+    --bs-dropdown-link-color: #{$text};
+    --bs-dropdown-link-hover-bg: #{glow($cyan, .1)};
+    --bs-dropdown-link-hover-color: #{$cyan};
+  }
+
+  // ---- sdc_tools widgets -------------------------------------------
+  [sdc-list-view] .search-view-container,
+  .search-view-container {
+    margin: 1rem 0;
+    padding: .75rem;
+    background: $panel-hi;
+    border: 1px solid $rim;
+    border-radius: 4px;
   }
 
   [sdc-search-view] .page-number-control {
     position: relative;
     bottom: 0;
     left: 0;
+
+    .page-number-inner-control, span {
+      font-family: $mono;
+      background: $void;
+      color: $amber;
+    }
+
+    .page-number-control-btn {
+      color: $cyan;
+      background: glow($cyan, .08);
+    }
+  }
+
+  [sdc-search-view] .no-label .label-container {
+    color: $text-dim;
+    background-color: $panel;
+    border-color: $rim-hi;
+  }
+
+  [sdc-alert-messenger] .alert_box_msg {
+    color: $text;
+    background: $panel;
+    border-color: $cyan;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .6), 0 0 14px glow($cyan, .2);
+
+    &.error_box {
+      border-color: $red;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .6), 0 0 14px glow($red, .3);
+    }
+
+    .msg_header {
+      @include label-text(.85rem);
+      padding: .4rem 0;
+      border-color: $rim;
+    }
+
+    .msg_date {
+      font-family: $mono;
+      color: $text-dim;
+    }
+  }
+
+  [sdc-ai-assistant] .ai-conversation-container {
+    background: $panel;
+    border-color: $rim-hi;
+  }
+
+  // ---- Side rail (rotated footer) -------------------------------
+  .site-footer {
+    position: fixed;
+    bottom: 0;
+    padding: 0 .75rem;
+    @include label-text(.62rem);
+    color: $text-dim;
+    background: transparent;
+    opacity: .8;
+    transition: opacity .5s ease-in-out;
+    transform-origin: 0 0;
+    transform: rotate(-90deg);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .site-footer:hover {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  body::after {
+    display: none;
   }
 }

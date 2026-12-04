@@ -1,10 +1,23 @@
+@use "../../console" as *;
+
 [shuttle-scripts] {
   .flex-container {
     display: flex;
     flex-direction: row;
+
     .main-container {
-      flex: 0 1 1000px
+      flex: 0 1 1000px;
     }
   }
 
+  ul > li::marker {
+    color: $amber;
+  }
+
+  // The ChemConverter logo is drawn for a light background.
+  .card-img-top {
+    padding: .5rem;
+    background: #f2f6fa;
+    border-radius: 4px;
+  }
 }

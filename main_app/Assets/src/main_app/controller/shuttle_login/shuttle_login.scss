@@ -1,16 +1,31 @@
+@use "../../console" as *;
+
 [shuttle-login] {
   .flex-container {
     display: flex;
     flex-direction: row;
+
     .main-container {
-      flex: 0 1 1000px
+      flex: 0 1 640px;
+
+      > h4 {
+        @include label-text(1.1rem);
+        color: $amber;
+
+        &::before {
+          content: "▸ ";
+        }
+      }
     }
 
     [sdc-login] {
       h4 {
         display: none;
       }
+
+      [type="submit"], .btn {
+        margin-top: 1.25rem;
+      }
     }
   }
-
 }

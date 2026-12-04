@@ -1,24 +1,59 @@
+@use "../../console" as *;
+
 [shuttle-instance-edit] {
+  > .container > p:first-of-type {
+    font-family: $mono;
+    font-size: .8rem;
+    color: $text-dim;
+  }
+
+  .option-note {
+    margin-top: .25rem;
+  }
+
+  form > .btn,
+  form [type="submit"] {
+    margin-top: 1.25rem;
+  }
+
   .regex-ast-entry {
     margin-left: 10px;
-    background-color: #6f94c633;
-    border-radius: 5px;
+    padding-left: .5rem;
+    font-family: $mono;
+    background-color: rgba($cyan, .07);
+    border-left: 2px solid rgba($cyan, .5);
+    border-radius: 3px;
   }
 
   .regex-test-container {
-    border-radius: 5px;
     margin: 5px;
-    padding: 5px;
-    background-color: #33333333;
+    padding: .75rem;
+    background-color: $panel-hi;
+    border: 1px solid $rim;
+    border-radius: 4px;
+
     label {
-      font-weight: bold;
+      @include label-text;
+      color: $text-dim;
     }
+
     .row {
       margin-top: 5px;
+
       .re-result {
-        background-color: white;
-        border-radius: 5px;
+        font-family: $mono;
+        color: $green;
+        background-color: $void;
+        border: 1px solid $rim;
+        border-radius: 4px;
       }
     }
+  }
+
+  .re-result {
+    font-family: $mono;
+    color: $green;
+    background-color: $void;
+    border-radius: 4px;
   }
 }
